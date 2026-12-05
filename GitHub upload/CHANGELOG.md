@@ -4,6 +4,10 @@ What changed in each version, newest first. Collected from the old task list (no
 
 Testing status isn't tracked here: see `docs/TEST_CHECKLIST.md` and the Issues board on GitHub.
 
+## Unreleased
+
+- Healer Assist: a pet's line of buttons under its owner's (when the pet has no frame of its own) now has the pet's green paw print in front, and hovering the paw names the pet. It was being read as an extra line of buttons.
+
 ## 1.5.2 (2026-11-14)
 
 - **Quest Targeter: badges line up with the game's quest icons.** Each target badge beside the quest tracker was centred on the quest title's text and set a fixed distance from the tracker's edge, so some sat a few pixels below the game's own "?", "!" or "..." icon on the same row. Now the game's icon for that quest is found (the small square one just left of the title, level with its first line) and the badge shares its centre, a set 6 px to its left; where no icon is found, the badge is placed as before. A badge showing a creature's face now crops its portrait a little tighter and nearer the face, so the face sits in the middle of the circle the way the "?" does (the game's portraits put it up and to the left). A turn-in's "?" is now the game's own: the badge copies the icon the tracker drew for that quest (its ring and its "?", texture by texture, scaled down), as does the small "?" in a face badge's corner; where the game's icon can't be found the badge keeps its old look. Test: `test_qt_badge_align.py`.
