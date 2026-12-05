@@ -8,6 +8,7 @@ Suggested order: Wild Gambit first (it changes the most), then the Almanac pages
 
 ## Unreleased
 
+- [ ] **Talent Planner, default build:** Planner > Builds > hover a saved build > Use as default. Close and open the Talents window, then the Planner tab: it's on that build, "(default)" in the footer and the menu. Again after /reload and after logging in. Load another build, switch to Primary and back: still that one. Make an unsaved plan, close and open: still there. Another character: no default until it picks its own. Stop using as default and Delete both end it.
 - [ ] Healer Assist, in a group with a hunter or warlock whose pet has no party pet frame: the pet's line under the owner's icons starts with a green paw print; hovering it shows the pet's tooltip. The paw goes when the pet is dismissed or dies, and when the group leaves.
 
 ## 1.5.2 (**full game restart**: the new files QoL/BagPins.lua, QoL/HealerTarget.lua and QoL/QuestLogCounts.lua)

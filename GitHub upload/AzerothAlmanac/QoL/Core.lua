@@ -93,6 +93,7 @@ ns.defaults = {
 		glow = true,            -- that talent glows on your Primary/Secondary tab
 		builds = {},            -- class -> { { name, code, order "t:i,..." }, ... }
 		follow = {},            -- "Name-Realm" -> { class, name } of the build being followed
+		default = {},           -- "Name-Realm" -> { class, name } of the build the Planner opens on
 		chars = {},             -- "Name-Realm" -> { class, code, time }: each character's current talents
 		trees = {},             -- classFile -> the three trees as the game has them (read from the client, merged over the data)
 	},

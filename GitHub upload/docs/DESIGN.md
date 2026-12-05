@@ -1643,3 +1643,9 @@ _(add new ideas here)_
 - **What:** the pet's existing green paw print (until now shown only on the panel and on frames) sits in front of the line's first button, 16 px; hovering it gives the pet's unit tooltip. The line moves right by 18 px when there's no badge gap for the paw to sit in. Only the paw: the aggro glow and badge are still for pets with a frame or a panel row (`e.underOwner`, not `e.placed`).
 - **Open:** Shannon's saved settings had "Group members' pets" off, which should keep other people's pets off; whether the setting was on at the time is unconfirmed.
 - **Test:** `dev/tests/test_heal_pet_paw.py`.
+## 146. Talent Planner: a default build per character (2026-12-04) [?]
+- **Why:** asked for: a character with a saved build should be able to pick it as the default and have the Planner open on it.
+- **What:** `db.default["Name-Realm"] = { class, name }` (like `follow`; saved builds stay shared by the class, the choice is the character's, and settings profiles don't carry it). Set from the Builds menu, own class only. `LoadDefault` runs the first time the Planner shows after the Talents window opens (`state.fresh`, set again when the window hides), not on every tab switch, so looking at another build and going back to Primary doesn't lose your place. It never replaces an unsaved plan: one with points that isn't the same (code and order) as a saved build or your talents as they are. Deleting a build ends it as anyone's default.
+- **Independent of Follow:** following drives the level-up hint and the glow; the default is only what the Planner opens on.
+- **Also:** `LoadGameTrees` rebuilt the plan on show from its code alone, which loses the order the points were taken; an unchanged saved build is now read from the save again.
+- **Test:** `dev/tests/test_talent_default.py`.

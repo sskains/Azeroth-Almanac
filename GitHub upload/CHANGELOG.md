@@ -6,6 +6,7 @@ Testing status isn't tracked here: see `docs/TEST_CHECKLIST.md` and the Issues b
 
 ## Unreleased
 
+- **Talent Planner: a default build.** Builds > a saved build > Use as default: the Planner opens on that build for this character each time the Talents window is opened. An unsaved plan is never replaced by it, and switching between the window's tabs leaves what you're looking at. The menu and the footer mark it "(default)"; Stop using as default undoes it. Also fixed: a saved build on the Planner when the game's trees are read (a few seconds after login) keeps its point order. Test: `test_talent_default.py`.
 - Healer Assist: a pet's line of buttons under its owner's (when the pet has no frame of its own) now has the pet's green paw print in front, and hovering the paw names the pet. It was being read as an extra line of buttons.
 
 ## 1.5.2 (2026-11-14)

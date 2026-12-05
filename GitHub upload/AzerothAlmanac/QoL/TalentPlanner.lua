@@ -372,7 +372,7 @@ function Refresh()
 	local split = ("%d / %d / %d"):format(TL.TreePoints(build, 1), TL.TreePoints(build, 2), TL.TreePoints(build, 3))
 	panel.status:SetText(("%s   |cffaaaaaa%d of %d points%s%s|r"):format(split, total, max,
 		total > 0 and ("  •  needs level %d"):format(TL.LevelForPoints(total)) or "",
-		state.loaded and ("  •  " .. state.loaded) or ""))
+		state.loaded and ("  •  " .. state.loaded .. (TP.IsDefault(build.class, state.loaded) and " (default)" or "")) or ""))
 	local follow = db.follow[MyKey()]
 	panel.followText:SetText(follow and ("Following: %s"):format(follow.name) or "")
 	panel.stage:SetEnabled(build.class == MyClass() and total > 0)
@@ -437,6 +437,47 @@ end
 local function SavedList(classFile)
 	db.builds[classFile] = db.builds[classFile] or {}
 	return db.builds[classFile]
+end
+
+-- (2026-12-04) One saved build can be a character's default: the Planner opens on it.
+function TP.IsDefault(classFile, name)
+	local d = db.default[MyKey()]
+	return (d and d.class == classFile and d.name == name) or false
+end
+
+local function FindSaved(classFile, name)
+	for _, e in ipairs(SavedList(classFile)) do if e.name == name then return e end end
+end
+
+local function LoadSaved(classFile, e)
+	build = Deserialize(classFile, e)
+	state.loaded = e.name
+	Refresh()
+end
+
+local function SameAs(classFile, e)
+	if build.class ~= classFile then return false end
+	local a, b = Serialize(build), Serialize(Deserialize(classFile, e))
+	return a.code == b.code and a.order == b.order
+end
+
+-- is there a plan on the Planner that loading another would lose? (not one that's saved, nor your
+-- talents as they are)
+local function Unsaved()
+	if not build or TL.Total(build) == 0 then return false end
+	for _, e in ipairs(SavedList(build.class)) do if SameAs(build.class, e) then return false end end
+	local now = build.class == MyClass() and TL.CurrentBuild()
+	return not (now and TL.Code(now) == TL.Code(build))
+end
+
+-- The first time the Planner shows after the Talents window opens (state.fresh); going back and
+-- forth between the tabs leaves what you're looking at alone.
+local function LoadDefault()
+	if not state.fresh then return end
+	state.fresh = false
+	local d = db.default[MyKey()]
+	local e = d and d.class == MyClass() and FindSaved(d.class, d.name)
+	if e and not Unsaved() then LoadSaved(d.class, e) end
 end
 
 local function SaveAs(name)
@@ -513,13 +554,19 @@ local function BuildsMenu(owner)
 		if #list > 0 then
 			root:CreateDivider()
 			for _, e in ipairs(list) do
-				local entry = root:CreateButton(e.name, function()
-					build = Deserialize(build.class, e)
-					state.loaded = e.name
-					Refresh()
-				end)
-				entry:CreateButton("Load", function() build = Deserialize(build.class, e) state.loaded = e.name Refresh() end)
+				local isDefault = TP.IsDefault(build.class, e.name)
+				local entry = root:CreateButton(e.name .. (isDefault and " |cff40ff40(default)|r" or ""), function() LoadSaved(build.class, e) end)
+				entry:CreateButton("Load", function() LoadSaved(build.class, e) end)
 				if build.class == MyClass() then
+					if isDefault then
+						entry:CreateButton("Stop using as default", function() db.default[MyKey()] = nil Refresh() end)
+					else
+						entry:CreateButton("Use as default", function()
+							db.default[MyKey()] = { class = build.class, name = e.name }
+							ns.Print(("the Planner now opens on %s for %s."):format(e.name, UnitName("player")))
+							Refresh()
+						end)
+					end
 					entry:CreateButton("Follow while leveling", function()
 						db.follow[MyKey()] = { class = build.class, name = e.name }
 						ns.Print(("following %s: the next planned talent shows when you level up, and glows on your talents."):format(e.name))
@@ -532,6 +579,8 @@ local function BuildsMenu(owner)
 					if state.loaded == e.name then state.loaded = nil end
 					local f = db.follow[MyKey()]
 					if f and f.class == build.class and f.name == e.name then db.follow[MyKey()] = nil TP:UpdateGlow() end
+					-- (saved builds are shared by the class, so it may be another character's default too)
+					for key, d in pairs(db.default) do if d.class == build.class and d.name == e.name then db.default[key] = nil end end
 					Refresh()
 				end)
 			end
@@ -658,7 +707,7 @@ local function BuildPanel()
 		StaticPopup_Show("AZEROTHALMANAC_TALENT_LINK", nil, nil, TL.Link(build))
 	end, "Copy this build as a talentsforever.com link (WoW Forever's trees)")
 	link:SetPoint("RIGHT", import, "LEFT", -6, 0)
-	local builds = ToolButton(panel, "Builds", 70, function(self) BuildsMenu(self) end, "Save, load, delete and follow builds")
+	local builds = ToolButton(panel, "Builds", 70, function(self) BuildsMenu(self) end, "Save, load, delete and follow builds, or pick the one the Planner opens on")
 	builds:SetPoint("RIGHT", link, "LEFT", -6, 0)
 
 	-- the three trees
@@ -748,6 +797,7 @@ end
 
 local function ShowPlanner(show)
 	if not panel then return end
+	if show then LoadDefault() end
 	panel:SetShown(show)
 	if tab and tab.SetTabSelected then pcall(tab.SetTabSelected, tab, show) end
 	SetBlizzardTabsSelectable(show)
@@ -758,6 +808,7 @@ local function AttachTab()
 	if not talents or tab or not db.enabled then return end
 	build = build or TL.NewBuild(MyClass())
 	state.level = TL.MAX_LEVEL
+	state.fresh = true
 	BuildPanel()
 	-- A tab like Primary / Secondary: the same template, placed after the last one by hand
 	-- (it isn't part of Blizzard's tab list, so their tab logic stays untouched).
@@ -794,7 +845,7 @@ local function AttachTab()
 	for _, b in ipairs(ts.tabs or {}) do
 		if b ~= tab and b.HookScript then b:HookScript("OnClick", function() ShowPlanner(false) end) end
 	end
-	talents:HookScript("OnHide", function() ShowPlanner(false) end)
+	talents:HookScript("OnHide", function() ShowPlanner(false) state.fresh = true end)
 	talents:HookScript("OnShow", function() TP:UpdateGlow() end)
 end
 
@@ -862,6 +913,8 @@ end
 -- WoW Forever changed some trees, so the planner uses the trees as the game has them: saved
 -- ones right away, then all nine classes read again (the game lets addons view any class's tree).
 local function LoadGameTrees()
+	local saved = build and state.loaded and FindSaved(build.class, state.loaded)
+	if saved and not SameAs(build.class, saved) then saved = nil end
 	db.trees = db.trees or {}
 	for classFile, trees in pairs(db.trees) do
 		if TL.LooksComplete(trees) then TL.gameTrees[classFile] = trees else db.trees[classFile] = nil end
@@ -870,7 +923,8 @@ local function LoadGameTrees()
 	for _, c in ipairs(TL.data.classes) do all[#all + 1] = c.file end
 	for _, classFile in ipairs(TL.ReadGameTrees(all)) do db.trees[classFile] = TL.gameTrees[classFile] end
 	if panel then panel.layoutClass = nil end
-	if build then build = TL.FromLink(TL.Code(build), build.class) or TL.NewBuild(build.class) end
+	if saved then build = Deserialize(build.class, saved)
+	elseif build then build = TL.FromLink(TL.Code(build), build.class) or TL.NewBuild(build.class) end
 	Refresh()
 end
 
