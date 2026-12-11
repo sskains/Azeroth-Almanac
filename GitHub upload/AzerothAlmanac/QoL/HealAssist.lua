@@ -1354,7 +1354,7 @@ local function PlaceMarkers(e, kind, target, y, rowH)
 	local glow, badge = e.glow, e.badge
 	Layer(glow, target, 12)
 	Layer(badge, target, 14)
-	if e.paw then Layer(e.paw, target, 14) end
+	if e.paw then Layer(e.paw, target, 14) e.paw:SetSize(14, 14) end
 	glow:ClearAllPoints()
 	badge:ClearAllPoints()
 	glow.art, glow.none = nil, nil
@@ -1397,12 +1397,38 @@ local function PlaceMarkers(e, kind, target, y, rowH)
 	end
 end
 
+-- A pet's line under its owner's icons (no frame of its own): its paw print sits in front of the
+-- line, and hovering it names the pet. Only the paw: the glow and badge belong to placed frames.
+local PAW_ROOM = 18
+local function PawTip(self)
+	local e = self.entry
+	if not e then return end
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	if not pcall(GameTooltip.SetUnit, GameTooltip, e.token) then GameTooltip:AddLine("Pet", 1, 0.82, 0) end
+	GameTooltip:Show()
+end
+local function PlacePetPaw(e, anchor)
+	if not e.glow then MakeMarkers(e) end
+	local paw, first = e.paw, e.buttons[e.order[1]]
+	if not (paw and first) then return end
+	e.underOwner = true
+	Layer(paw, anchor, 14)
+	paw:SetSize(16, 16)
+	paw:ClearAllPoints()
+	paw:SetPoint("RIGHT", first, "LEFT", -2, 0)
+	paw.entry = e
+	paw:EnableMouse(true)
+	paw:SetScript("OnEnter", PawTip)
+	paw:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+HA.PlacePetPaw = PlacePetPaw -- (for the tests)
+
 -- Any time, even in combat: just shows, hides and recolours.
 local function UpdateMarkers(e)
 	if not e.glow then return end
 	if e.paw then
 		-- (0.65.4) a pet on the game's own pet frame needs no paw: the frame already says it's a pet
-		local show = e.placed and not e.ownFrame and not HideOutOfCombat() and not (e.res and e.res.absent)
+		local show = (e.placed or e.underOwner) and not e.ownFrame and not HideOutOfCombat() and not (e.res and e.res.absent)
 		if show ~= e.paw:IsShown() then e.paw:SetShown(show) end
 	end
 	local t = e.threat
@@ -1762,7 +1788,7 @@ local function Layout()
 	needLayout = false
 	for _, e in pairs(entries) do
 		for _, b in pairs(e.buttons) do ReleaseButton(b) end
-		e.placed = false
+		e.placed, e.underOwner = false, false
 	end
 	if not Enabled() then
 		if panel then panel:Hide() end
@@ -1799,7 +1825,12 @@ local function Layout()
 					elseif owner then
 						local size = db.iconSize
 						local ox = (db.side == "right" and db.aggroMarkers) and BADGE_ROOM or 4
-						Strip(e, owner.f, db.side, ox + 8, owner.y - owner.lines * (size + Gap()) - 2)
+						-- (2026-11-15, Shannon: "an extra line of buttons" under a hunter's icons) the
+						-- line carries the pet's paw print in front, so it reads as the pet's; room for
+						-- it when there's no badge gap to sit in
+						local px = ox + 8 + ((db.side == "right" and db.aggroMarkers) and 0 or PAW_ROOM)
+						Strip(e, owner.f, db.side, px, owner.y - owner.lines * (size + Gap()) - 2)
+						PlacePetPaw(e, owner.f)
 						owner.lines = owner.lines + math.max(1, math.ceil(#e.order / math.max(1, db.perRow)))
 						keys[#keys + 1] = e.token .. "=under:" .. OwnerOf(e.token)
 					else

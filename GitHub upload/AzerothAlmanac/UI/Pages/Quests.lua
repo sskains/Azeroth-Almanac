@@ -829,15 +829,22 @@ local function PaintActions(qid)
 	actions.share.why = not grouped and L["Join a group to share it."] or (not can and L["This quest can't be shared."]) or nil
 end
 
+-- (2026-12-10, Shannon: the right pane kept scrolling back to the top) the page redraws on every
+-- quest log change, which the game sends all the time while you play; drawing the quest that's
+-- already there again keeps your place, and only a different quest starts at the top
+local drawn
 local function Show(qid)
 	shown = qid
 	PaintActions(qid)
 	local rec = qid and ns.Store:Get("quest", qid)
 	if not rec then
+		drawn = nil
 		detail:SetBlocks(nil, L["Select a quest."])
 		return
 	end
-	detail:SetBlocks(Describe(qid, rec))
+	local same = drawn == qid
+	drawn = qid
+	detail:SetBlocks(Describe(qid, rec), nil, same)
 end
 
 ---------------------------------------------------------------------------
@@ -1276,5 +1283,73 @@ do
 	-- (a chain quest's name the game has just loaded)
 	pcall(ns.RegisterEvent, ns, "QUEST_DATA_LOAD_RESULT", function() if namesWaiting then namesWaiting = false Soon() end end)
 end
+
+---------------------------------------------------------------------------
+-- (2026-12-11, Shannon) the Map & Quest Log: the quest shown on its right gets the Almanac's book,
+-- next to Back. A click opens that quest on the Quests page (the map closes, out of combat, so the
+-- Almanac isn't under it). Hidden for a quest the Almanac doesn't know.
+---------------------------------------------------------------------------
+local mapBook
+
+local function MapQuestID()
+	local d = QuestMapFrame and QuestMapFrame.DetailsFrame
+	local id = d and d.questID
+	if type(id) ~= "number" and C_QuestLog and C_QuestLog.GetSelectedQuest then
+		local ok, q = pcall(C_QuestLog.GetSelectedQuest)
+		id = ok and q or nil
+	end
+	return type(id) == "number" and id > 0 and id or nil
+end
+
+local function PaintMapBook()
+	if not mapBook then return end
+	local qid = MapQuestID()
+	mapBook:SetShown(qid ~= nil and ns.Store:Get("quest", qid) ~= nil)
+end
+
+local function SetupMapBook()
+	local d = QuestMapFrame and QuestMapFrame.DetailsFrame
+	if mapBook or type(d) ~= "table" or not d.HookScript then return end
+	local b = CreateFrame("Button", nil, d)
+	b:SetSize(28, 28)
+	b:SetFrameLevel((d:GetFrameLevel() or 0) + 20)
+	local back = d.BackButton or (d.BackFrame and d.BackFrame.BackButton)
+	if type(back) == "table" and back.GetObjectType then
+		b:SetPoint("LEFT", back, "RIGHT", 6, 0)
+	else
+		b:SetPoint("TOPRIGHT", d, "TOPRIGHT", -8, -6)
+	end
+	b:SetNormalTexture(ns.ICON)
+	b:SetHighlightTexture(ns.ICON, "ADD")
+	local hl = b:GetHighlightTexture()
+	if hl then hl:SetAlpha(0.35) end
+	b:SetPushedTexture(ns.ICON)
+	local pushed = b:GetPushedTexture()
+	if pushed then pushed:SetVertexColor(0.75, 0.75, 0.75) end
+	b:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:AddLine(L["Azeroth Almanac"], 1, 0.82, 0)
+		GameTooltip:AddLine(L["Open this quest in the Almanac's Quests page."], 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	b:SetScript("OnClick", function()
+		local qid = MapQuestID()
+		if not qid then return end
+		if not InCombatLockdown() and WorldMapFrame and WorldMapFrame:IsShown() and HideUIPanel then pcall(HideUIPanel, WorldMapFrame) end
+		page:ShowQuest(qid)
+	end)
+	mapBook = b
+	page.mapBook = b
+	d:HookScript("OnShow", PaintMapBook)
+	if QuestMapFrame_ShowQuestDetails then hooksecurefunc("QuestMapFrame_ShowQuestDetails", PaintMapBook) end
+	PaintMapBook()
+end
+page.SetupMapBook = SetupMapBook
+
+ns:RegisterEvent("PLAYER_LOGIN", function() pcall(SetupMapBook) end)
+ns:RegisterEvent("ADDON_LOADED", function(_, name)
+	if name == "Blizzard_WorldMap" or name == "Blizzard_QuestLog" then pcall(SetupMapBook) end
+end)
 
 ns.UI:RegisterPage(page)

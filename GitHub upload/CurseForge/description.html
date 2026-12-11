@@ -4,7 +4,7 @@
 <ul>
 <li><strong>A journal that fills in as you play.</strong> Creatures, items, quests, vendors, trainers, flight paths, zones, dungeons, herbs, veins and fishing waters, shared by all your characters. Nothing is shown before you've met it.</li>
 <li><strong>A map arrow that leads you somewhere.</strong> To your map pin, or to the quest you've focused: its turn-in once it's done, otherwise the nearest place you've seen what it asks for.</li>
-<li><strong>Bags, bank, gear and gold for every character</strong>, searchable in one window, and a "who has this?" line on item tooltips.</li>
+<li><strong>Bags, bank, gear and gold for every character</strong>, searchable in one window, a "who has this?" line on item tooltips, and bag pins that keep chosen items in their slot.</li>
 <li><strong>Auction prices, crafting profit and disenchant values</strong> on your tooltips and profession window, from your own scans.</li>
 <li><strong>A talent planner</strong> on your Talents window: plan any class, save builds, stage them before you apply.</li>
 <li><strong>Card games</strong>: Wild Gambit (your hunted creatures become cards), Murloc Tac Toe, Gem Match.</li>
@@ -15,17 +15,17 @@
 <thead><tr><th>If you'd otherwise look for...</th><th>The Almanac has</th></tr></thead>
 <tbody>
 <tr><td>A <strong>waypoint arrow</strong> (TomTom-style)</td><td>The navigation arrow: map pins and focused quests, across a continent</td></tr>
-<tr><td><strong>Quest help</strong></td><td>Quest Targeter (which mobs drop the item you need, a target button in the tracker, raid markers), quest chains, your own records of givers and turn-ins. It doesn't draw quest pins for quests you haven't met yet: the Almanac only shows what you've found</td></tr>
-<tr><td><strong>Bags across characters</strong> (Bagnon / Syndicator-style)</td><td>Every character's bags, bank, gear, mail, auctions, professions and gold in one searchable window (<code>/aa inv</code>), and who-has-it on tooltips</td></tr>
+<tr><td><strong>Quest help</strong></td><td>Quest Targeter (which mobs drop the item you need, a target button in the tracker, raid markers), quest chains, quest counts by zone in the quest log, your own records of givers and turn-ins. It doesn't draw quest pins for quests you haven't met yet: the Almanac only shows what you've found</td></tr>
+<tr><td><strong>Bags across characters</strong> (Bagnon / Syndicator-style)</td><td>Every character's bags, bank, gear, mail, auctions, professions and gold in one searchable window (<code>/aa inv</code>), who-has-it on tooltips, and bag pins that survive Cleanup</td></tr>
 <tr><td><strong>Auction prices</strong> (Auctionator-style)</td><td>Lowest price and 7-day average on tooltips, one-key posting, sales estimates</td></tr>
 <tr><td><strong>Crafting profit</strong></td><td>What a recipe costs against what it sells for, on the profession window</td></tr>
-<tr><td><strong>Item tooltip extras</strong> (new in this update)</td><td>Item level on gear, a Journal line (how you first found it, or "not in your journal yet"), vendor price, disenchant value, auction price</td></tr>
+<tr><td><strong>Item tooltip extras</strong></td><td>Item level on gear, a Journal line (how you first found it, or "not in your journal yet"), vendor price, disenchant value, auction price</td></tr>
 <tr><td><strong>Upgrade arrows</strong></td><td>Green if it's an upgrade for the character you're on, gold if for another of yours</td></tr>
 <tr><td><strong>Flight timers</strong></td><td>Countdowns learned from your own flights, boat and zeppelin schedules shared with your group and guild</td></tr>
 <tr><td><strong>Gathering aids</strong></td><td>A sparkle on the node you face, pins for every herb, vein and chest you've found</td></tr>
 <tr><td><strong>Talent planner</strong></td><td>In the Talents window, with WoW Forever's own trees</td></tr>
 <tr><td><strong>Spell rank replacer</strong></td><td>Old ranks on your action bars are found and swapped when you train</td></tr>
-<tr><td><strong>Group tools</strong></td><td>Threat monitor, Healer Assist, group nameplates and unit frames, follow button, keyword auto-invite</td></tr>
+<tr><td><strong>Group tools</strong></td><td>Threat monitor, Healer Assist, other healers' targets, a glow on the tank's target, group nameplates and unit frames, follow button, keyword auto-invite</td></tr>
 <tr><td><strong>Vendor chores</strong></td><td>Repair on arrival, junk sold, the quest reward with the best vendor value marked</td></tr>
 </tbody></table>
 <p>It is not a boss mod or a damage meter, so use DBM / BigWigs and Details! for those.</p>
@@ -37,10 +37,10 @@
 <tr><td><strong>Journal</strong></td><td>A timeline of discoveries by day, filtered by character, kind or zone, and the Overview: catalogue counts, research, milestones, recent finds, and who found what first</td></tr>
 <tr><td><strong>Bestiary</strong></td><td>Creatures you've met: research tiers (Sighted → Fought → Studied → Mastered), abilities, loot, and kill and sighting spots on the map</td></tr>
 <tr><td><strong>Items</strong></td><td>Everything looted, bought, received or carried, with where it came from</td></tr>
-<tr><td><strong>Quests</strong></td><td>Quests offered and completed, objectives, rewards and givers</td></tr>
+<tr><td><strong>Quests</strong></td><td>Quests offered and completed, objectives, rewards and givers, and how many you have in each zone</td></tr>
 <tr><td><strong>Merchants</strong></td><td>Vendors visited, with their full stock and prices</td></tr>
 <tr><td><strong>Trainers</strong></td><td>Class and profession trainers, spells and recipes as each character sees them</td></tr>
-<tr><td><strong>Townsfolk</strong></td><td>Trainers, innkeepers, bankers, flight masters, vendors and quest givers — and every flight path your characters know</td></tr>
+<tr><td><strong>Townsfolk</strong></td><td>Trainers, innkeepers, bankers, flight masters, vendors and quest givers — and every flight path your characters know. Search vendors and trainers by what they sell</td></tr>
 <tr><td><strong>Places</strong></td><td>Zones, the places within them and dungeons, with an in-page map</td></tr>
 <tr><td><strong>Gathering</strong></td><td>Herbs, ore, chests, fishing and skinning by zone, with gathered and sighted spots on the world map and minimap</td></tr>
 <tr><td><strong>Dungeons</strong></td><td>Dungeons and raids found, with bosses and loot as you meet them</td></tr>
@@ -60,7 +60,7 @@
 <li><strong>Pick a class for the round.</strong> Each has one spell per match that removes, protects or swaps a card.</li>
 <li><strong>Play yourself.</strong> Your own hero card grows stronger for every creature you bring to Master Hunter, and Hunters and Warlocks can bring their pet.</li>
 <li><strong>Play people.</strong> Challenge another Almanac player, or practise against a wandering gambler. Beat someone and you earn <em>their</em> card; each person counts on their own, and they play harder as your card for them climbs.</li>
-<li><strong>Your collection.</strong> Click the deck on the table to see every card you hold, five to a row, sorted and filtered, and star the five you want dealt to you more often.</li>
+<li><strong>Your collection.</strong> Click the deck on the table to see every card you hold, five to a row, sorted and filtered, and star the five you want dealt to you more often. It opens with a New section: the cards you've earned or that went up a tier since you last looked.</li>
 </ul>
 <h3>Murloc Tac Toe</h3>
 <p>Tic-tac-toe, Murlocs against Gnolls, against another player running Azeroth Almanac on your realm (or a connected one). Whoever challenges plays the Murlocs and moves first, and the sides swap on every rematch. Or practise against a gnoll.</p>
@@ -78,20 +78,26 @@
 <li><strong>Disenchant values</strong> in the tooltip of green, blue and purple armour and weapons.</li>
 <li><strong>One-key posting</strong>: Alt+Right-click an item to load the whole stack into the sell frame at the lowest price known, then post it the same way.</li>
 <li><strong>Sales estimates</strong> for the things you craft, worked out from what disappears between scans.</li>
+<li><strong>What your auctions are worth</strong>: Characters &gt; Auctions totals everything you have posted, and what you'd get after the 5% cut.</li>
 </ul>
 <h3>Your gear, your bags, your other characters</h3>
 <ul>
 <li><strong>Upgrade arrows</strong> on items: green when it would be an upgrade for the character you're on, gold when it would be one for another of your characters and the copy you own isn't soulbound. Scored against what they wear and the talents they've taken.</li>
 <li><strong>Every character's bags, bank, gear, mail, auctions, professions and gold</strong>, saved as you play them, searchable from one window (<code>/aa inv</code>).</li>
+<li><strong>Bag pins</strong>: Alt+click an item in your bags to pin it to its slot. The game's Cleanup still sorts everything else, and your pinned items go back where you put them. Alt+click again to unpin; each character has its own pins.</li>
 </ul>
+<!-- Upload AzerothAlmanac_BagPins.jpg on the project's Images tab first, then replace the src
+     below with the URL CurseForge gives it. A relative path will not resolve. -->
+<p><img src="AzerothAlmanac_BagPins.jpg" alt="Bag pins: pinned items stay in their slot when Cleanup sorts the rest" width="960" /></p>
 <h3>Finding your way</h3>
 <ul>
 <li><strong>The navigation arrow</strong>: a gold winged pointer at the top of the screen that turns to lead you to your map pin, or to the quest you've focused in the tracker — its turn-in once it's complete, otherwise the nearest place you've actually seen what it asks for. It works across a continent and tells you when it has nothing to point at.</li>
-<li><strong>Flight timers</strong>: a countdown while you fly, learned from the flights you take, with estimates for routes you haven't flown yet. Boat and zeppelin schedules are learned by riding them, and times are shared with your guild and group, so one person riding a boat updates everyone.</li>
+<li><strong>Flight timers</strong>: a countdown and progress bar while you fly, learned from the flights you take, with estimates for routes you haven't flown yet. Boat and zeppelin schedules are learned by riding them, and times are shared with your guild and group, so one person riding a boat updates everyone.</li>
 <li><strong>Map pins</strong> for the trainers, services, vendors and mailboxes you've met, and for every herb, vein and chest you've gathered or sighted.</li>
 </ul>
 <h3>Questing and gathering</h3>
 <ul>
+<li><strong>Quest counts by zone</strong>: how many quests you have in each zone, beside its name in the game's quest log and on the Almanac's Quests page.</li>
 <li><strong>Quest targeter</strong>: which mobs drop the quest item you still need, from your own Almanac and from what you learn by looting.</li>
 <li><strong>Gathering highlight</strong>: a sparkle on the node you're facing, in the style and colour you choose.</li>
 <li><strong>Node tooltips that say where you stand</strong>: hovering a herb, vein, pool or chest shows the skill it needs against your own, coloured the way the game colours gathering, and under it the node's rank, its badge, how many times you've gathered it and how many more to the next rank.</li>
@@ -100,7 +106,9 @@
 <h3>In a group</h3>
 <ul>
 <li><strong>Follow button</strong> on your target frame, which only appears on someone you can actually follow and greys out when they're too far away.</li>
-<li><strong>Healer Assist</strong>: a clickable spell icon for each group member, lit when it fits their state and flashing on the best choice. For shamans, priests, druids, paladins and mages.</li>
+<li><strong>Healer Assist</strong>: a clickable spell icon for each group member, lit when it fits their state and flashing on the best choice. For shamans, priests, druids, paladins and mages. Reorder or hide the buttons, change their spacing and resize the window.</li>
+<li><strong>See who the other healers are healing</strong>: with another healer in the group, the person they've selected gets a badge with the healer's name on their unit frame, and the frame glows green while that heal is on its way, so no heal is wasted.</li>
+<li><strong>The tank's target</strong>: a soft purple glow round the health bar of the mob your tank is on, and your own nameplate and Target frame glow purple when you're on it too. It works out in the world; inside dungeons the game doesn't yet let addons see another player's target.</li>
 <li><strong>Threat monitor</strong>: your threat on your target, a warning before you pull it off the tank, and coloured edges on enemy nameplates.</li>
 <li><strong>How far away a mob is, under its nameplate</strong>. The game doesn't tell addons the distance to anything outside your party, so it's worked out from what the game will answer — whether a spell or an item would reach — and smoothed between those steps, so the number counts down as you walk in and settles when you stop. Everything with a nameplate, enemies only, or just your target.</li>
 <li><strong>Group nameplates and unit frames</strong>, and <strong>auto-invite</strong> for anyone who asks with a keyword.</li>
