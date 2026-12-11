@@ -9,7 +9,7 @@ and the Almanac shows a source only after the player has met that source.
 Usage: python build_items.py <mangos.sqlite> <output Items.lua> [Lock.dbc]
 
 Lock.dbc (optional, the client's lock table; the 3.3.5 file from github.com/Torrer/TrinityCore-3.3.5-data
-holds the same Classic locks and levels) adds the skill each lock needs (0.69.0, #36 / #37):
+holds the Classic locks; its levels match Classic except the top ores, corrected below) adds the skill each lock needs (0.69.0, #36 / #37):
   ns.DB.objectLock[objectID] = { skill, level }   skill 1 Lockpicking, 2 Herbalism, 3 Mining
   ns.DB.itemLock[itemID] = level                    lockboxes: the Lockpicking level
 
@@ -46,6 +46,15 @@ def lock_need(locks, lock_id):
         if t in req:
             return t, max(1, req[t])
     return None
+
+# (2026-12-10, DESIGN 148) The 3.3.5 Lock.dbc is NOT Classic for the top ores: Wrath lowered them. The
+# Classic (and WoW Forever) Mining levels, by object, win over the file. Herbs and the rest match.
+#   Truesilver 205 -> 230, Small / Ooze Covered Thorium 230 -> 245, Rich / Ooze Covered Rich / Hakkari 255 -> 275
+CLASSIC_MINING = {
+    2047: 230, 150081: 230, 181108: 230, 123309: 230,
+    324: 245, 150082: 245, 176643: 245, 123848: 245,
+    175404: 275, 176644: 275, 177388: 275, 180215: 275,
+}
 
 def main(db_path, out_path, lock_path=None):
     c = sqlite3.connect(db_path)
@@ -120,6 +129,8 @@ def main(db_path, out_path, lock_path=None):
         for obj, t in sorted(gt.items()):
             if t['type'] == 3 and t['data1'] and oloot.get(t['data1']) and t['name']:
                 need = lock_need(locks, t['data0'])
+                if need and need[0] == 3 and obj in CLASSIC_MINING:
+                    need = (3, CLASSIC_MINING[obj])
                 if need:
                     llines.append(f"[{obj}]={{{need[0]},{need[1]}}},")
         for item, lock_id in c.execute("select entry, lock_id from item_template where lock_id > 0 and patch <= ? group by entry", (PATCH,)):

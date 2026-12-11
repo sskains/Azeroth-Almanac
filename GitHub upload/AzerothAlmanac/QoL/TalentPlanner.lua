@@ -396,8 +396,10 @@ local function Migrate(classFile, saved)
 	local b, lost = TL.Migrate(classFile, saved.code, saved.order)
 	saved.old = saved.old or { code = saved.code, order = saved.order, data = saved.data or (TL.data.moved and TL.data.moved.from) }
 	local new = Serialize(b)
+	-- (2026-12-10) a build whose talents all stayed put is only re-stamped, and not counted as moved
+	local changed = new.code ~= saved.code or new.order ~= saved.order or lost > 0
 	saved.code, saved.order, saved.data, saved.lost = new.code, new.order, new.data, lost > 0 and lost or nil
-	return true, lost
+	return changed, lost
 end
 
 local function MigrateAll()
@@ -412,7 +414,7 @@ local function MigrateAll()
 		end
 	end
 	if moved == 0 then return end
-	ns.Print(("WoW Forever's talent trees changed (client build %s): %d saved talent build%s moved onto the new trees."):format(
+	ns.Print(("WoW Forever's talent trees changed (talent data %s): %d saved talent build%s moved onto the new trees."):format(
 		TL.DATA_BUILD, moved, moved == 1 and "" or "s"))
 	if #short > 0 then
 		ns.Print(("Points the new trees don't allow were left out, so check: %s."):format(table.concat(short, ", ")))
