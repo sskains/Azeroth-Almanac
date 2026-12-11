@@ -6,7 +6,7 @@ Before testing: install the latest build, note the version (AddOns list), and co
 
 Suggested order: Wild Gambit first (it changes the most), then the Almanac pages, then the quality-of-life helpers.
 
-## Unreleased
+## 1.5.3 (/reload)
 
 - [ ] **Map & Quest Log book:** open the map, click a quest in the log: the Almanac's book sits right of Back, not over the title. Hover: tooltip. Click: the map closes and the Almanac opens on that quest. Pick another quest: the book stays. In combat, a click opens the Almanac and leaves the map open. Check the book isn't hidden behind the parchment or clipped at the pane's edge.
 - [ ] **Talent data update:** on a Druid with a saved Balance build, log in: one chat line says the build moved, and another names it if it lost points (Moonfury, or Improved Starfire ranks over 2). In the planner, Balance shows Starlight Wrath, Moon and Stars, Dreamstate and Improved Starfire (2); the points that were on Improved Wrath and Improved Moonfire are still there. Other classes' saved builds: no message, nothing changed. Compare a few tooltips (e.g. Rogue Dual Wield Specialization, Priest Shadow Weaving) with the game's own talent frame.

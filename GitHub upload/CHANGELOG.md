@@ -4,7 +4,7 @@ What changed in each version, newest first. Collected from the old task list (no
 
 Testing status isn't tracked here: see `docs/TEST_CHECKLIST.md` and the Issues board on GitHub.
 
-## Unreleased
+## 1.5.3 (2026-12-11)
 
 - **Map & Quest Log: the Almanac's book on the selected quest.** Next to Back, above the quest on the right. Click it to open that quest on the Almanac's Quests page; the map closes (except in combat). Test: `test_quest_map_book.py`.
 - **Talent Planner: the talent trees as the game has them now.** New talentsforever.com data (2026-12-08), with Blizzard's hotfixes up to 4 December. Druid Balance: Improved Wrath is now Starlight Wrath, Improved Moonfire is now Moon and Stars, Dreamstate replaces Moonfury, Improved Starfire has 2 ranks instead of 5, and Vengeance has a new prerequisite. Updated rank texts for every class but Mage and Warrior. Saved Druid builds move onto the new tree: points follow the renamed talents, and the planner says which builds lost points. Builds whose talents didn't move are no longer counted as moved. Test: `test_talent_migrate.py`.
